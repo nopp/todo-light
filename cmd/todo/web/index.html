@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lista de Tarefas</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="hero">
+        <div>
+          <h1>TODO Light</h1>
+        </div>
+      </header>
+
+      <section class="card create-card">
+        <h2>Nova tarefa</h2>
+        <form id="todo-form">
+          <label>
+            <span>Título</span>
+            <input type="text" name="title" placeholder="Ex: Revisar pull requests" required />
+          </label>
+          <label>
+            <span>Detalhes</span>
+            <textarea name="details" rows="3" placeholder="Contexto opcional"></textarea>
+          </label>
+          <label>
+            <span>Labels (separe por vírgulas)</span>
+            <input type="text" name="labels" placeholder="mercado, urgente" />
+          </label>
+          <button type="submit">Adicionar</button>
+        </form>
+      </section>
+
+      <section>
+        <div class="section-header">
+          <h2>Tarefas</h2>
+          <div class="section-controls">
+            <div class="tabs" role="tablist" aria-label="Filtro de tarefas">
+              <button class="ghost tab-button active" data-tab="pending" type="button" role="tab" aria-selected="true">
+                Pendentes
+              </button>
+              <button class="ghost tab-button" data-tab="completed" type="button" role="tab" aria-selected="false">
+                Concluídas
+              </button>
+            </div>
+            <label class="search-wrapper">
+              <span class="sr-only">Buscar tarefas</span>
+              <input type="search" id="search-input" placeholder="Busca rápida..." autocomplete="off" />
+            </label>
+            <button class="ghost" id="refresh-btn" type="button">Atualizar</button>
+          </div>
+        </div>
+        <div id="todos" class="todos-grid" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <template id="todo-template">
+      <article class="card todo-card">
+        <div class="todo-header">
+          <div>
+            <h3 class="todo-title"></h3>
+            <p class="todo-details"></p>
+            <div class="todo-labels"></div>
+          </div>
+          <span class="status-pill"></span>
+        </div>
+        <div class="todo-actions">
+          <button class="ghost toggle"></button>
+          <button class="ghost edit">Editar</button>
+          <button class="ghost danger delete">Excluir</button>
+        </div>
+      </article>
+    </template>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

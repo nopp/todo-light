@@ -1,0 +1,16 @@
+# Go build cache
+.gocache/
+
+# SQLite database
+*.db
+
+# Build artifacts
+/teste-app
+/bin/
+/dist/
+
+# IDE/editor cruft
+.DS_Store
+.vscode/
+.idea/
+
