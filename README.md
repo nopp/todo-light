@@ -59,11 +59,3 @@ internal/storage/ # SQLite migrations/helpers
 
 - Labels are comma-separated in the form; the backend normalizes and deduplicates them.
 - When the quick search (`q`) is filled, the API searches every task (title, details, labels) regardless of completion state.
-
-## Next Ideas
-
-- Authentication / per-user buckets.
-- Tests using `net/http/httptest`.
-- Deployment artifacts (Dockerfile, Makefile, CI).
-
-Contributions welcome!
