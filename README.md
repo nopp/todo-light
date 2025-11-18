@@ -31,7 +31,7 @@ Visit `http://127.0.0.1:8080` in your browser.
 ```bash
 make dev      # builds the image and starts docker-compose
 make logs     # (optional) tail container logs
-make down     # stop and remove containers/volumes
+make stop     # stop and remove containers/volumes
 ```
 
 The compose stack exposes the app on `http://localhost:${PORT:-8080}` and keeps the SQLite database inside a named Docker volume.
