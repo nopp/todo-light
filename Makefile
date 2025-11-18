@@ -1,11 +1,11 @@
 COMPOSE ?= docker compose
 
-.PHONY: dev down logs
+.PHONY: dev stop logs
 
 dev:
-	$(COMPOSE) up --build
+	$(COMPOSE) up -d --build
 
-down:
+stop:
 	$(COMPOSE) down
 
 logs:
