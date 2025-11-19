@@ -152,15 +152,11 @@ func (s *Server) listTodos(w http.ResponseWriter, r *http.Request) {
 
 	var todos []todo
 	for rows.Next() {
-		var t todo
-		var completed int
-		var labels string
-		if err := rows.Scan(&t.ID, &t.Title, &t.Details, &completed, &labels); err != nil {
+		t, err := scanTodo(rows)
+		if err != nil {
 			respondServerError(w, err)
 			return
 		}
-		t.Completed = completed == 1
-		t.Labels = parseLabels(labels)
 		todos = append(todos, t)
 	}
 
@@ -213,11 +209,8 @@ func (s *Server) createTodo(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) getTodo(w http.ResponseWriter, id int) {
-	var t todo
-	var completed int
-	var labels string
-	err := s.db.QueryRow(`SELECT id, title, details, completed, labels FROM todos WHERE id = ?`, id).
-		Scan(&t.ID, &t.Title, &t.Details, &completed, &labels)
+	row := s.db.QueryRow(`SELECT id, title, details, completed, labels FROM todos WHERE id = ?`, id)
+	t, err := scanTodo(row)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			respondError(w, http.StatusNotFound, "todo not found")
@@ -226,8 +219,6 @@ func (s *Server) getTodo(w http.ResponseWriter, id int) {
 		respondServerError(w, err)
 		return
 	}
-	t.Completed = completed == 1
-	t.Labels = parseLabels(labels)
 	respondJSON(w, http.StatusOK, t)
 }
 
@@ -265,14 +256,7 @@ func (s *Server) updateTodo(w http.ResponseWriter, r *http.Request, id int) {
 		return
 	}
 
-	affected, err := res.RowsAffected()
-	if err != nil {
-		respondServerError(w, err)
-		return
-	}
-
-	if affected == 0 {
-		respondError(w, http.StatusNotFound, "todo not found")
+	if err := checkRowsAffected(w, res); err != nil {
 		return
 	}
 
@@ -292,14 +276,7 @@ func (s *Server) deleteTodo(w http.ResponseWriter, id int) {
 		return
 	}
 
-	affected, err := res.RowsAffected()
-	if err != nil {
-		respondServerError(w, err)
-		return
-	}
-
-	if affected == 0 {
-		respondError(w, http.StatusNotFound, "todo not found")
+	if err := checkRowsAffected(w, res); err != nil {
 		return
 	}
 
@@ -325,6 +302,40 @@ func respondServerError(w http.ResponseWriter, err error) {
 
 func methodNotAllowed(w http.ResponseWriter) {
 	respondError(w, http.StatusMethodNotAllowed, "method not allowed")
+}
+
+// scannable is an interface that represents either *sql.Row or *sql.Rows
+type scannable interface {
+	Scan(dest ...interface{}) error
+}
+
+// scanTodo scans a todo from a database row
+func scanTodo(s scannable) (todo, error) {
+	var t todo
+	var completed int
+	var labels string
+	err := s.Scan(&t.ID, &t.Title, &t.Details, &completed, &labels)
+	if err != nil {
+		return todo{}, err
+	}
+	t.Completed = completed == 1
+	t.Labels = parseLabels(labels)
+	return t, nil
+}
+
+// checkRowsAffected checks if any rows were affected and responds with not found if none were
+func checkRowsAffected(w http.ResponseWriter, res sql.Result) error {
+	affected, err := res.RowsAffected()
+	if err != nil {
+		respondServerError(w, err)
+		return err
+	}
+
+	if affected == 0 {
+		respondError(w, http.StatusNotFound, "todo not found")
+		return errors.New("no rows affected")
+	}
+	return nil
 }
 
 func boolToInt(v bool) int {
